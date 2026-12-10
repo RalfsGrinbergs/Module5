@@ -6,7 +6,9 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
-
+import java.util.ArrayList;
+import java.util.List;
+import static org.assertj.core.api.Assertions.assertThat;
 /**
  * Task 4: Collection and sorting tests
  *
@@ -43,29 +45,35 @@ class AnimalSorterTest {
     @Test
     @DisplayName("sortByAge: returns animals ordered youngest to oldest")
     void shouldSortByAgeAscending() {
-        // TODO: Call sorter.sortByAge with [buddy, luna, max, bella]
-        // TODO: Use assertThat(result).extracting(Animal::getName)
-        //       .containsExactly("Bella", "Luna", "Buddy", "Max")
+        List<Animal> sortByAgeList = List.of(buddy, luna, max, bella);
+        List<Animal> result = sorter.sortByAge(sortByAgeList);
+        assertThat(result).extracting(Animal::getName).containsExactly("Bella", "Luna", "Buddy", "Max");
     }
 
     @Test
     @DisplayName("sortByAge: returns empty list for null input")
     void shouldReturnEmptyForNullInput() {
-        // TODO: Call sorter.sortByAge(null)
-        // TODO: Assert result is empty
+        List<Animal> result = sorter.sortByAge(null);
+        assertThat(result).isEmpty();
     }
 
     @Test
     @DisplayName("sortByAge: returns empty list for empty input")
     void shouldReturnEmptyForEmptyInput() {
-        // TODO: Call sorter.sortByAge(List.of())
-        // TODO: Assert result is empty
+        List<Animal> result = sorter.sortByAge(List.of());
+        assertThat(result).isEmpty();
     }
 
     @Test
     @DisplayName("sortByAge: does not modify the original list")
     void shouldNotModifyOriginalList() {
-        // TODO: Create a list, sort it, then verify the original list order is unchanged
+        List<Animal> animals = new ArrayList<>();
+        animals.add(buddy);
+        animals.add(luna);
+        animals.add(max);
+        animals.add(bella);
+        sorter.sortByAge(animals);
+        assertThat(animals).containsExactly(buddy, luna, max, bella);
     }
 
     // --- sortByName ---
@@ -73,15 +81,24 @@ class AnimalSorterTest {
     @Test
     @DisplayName("sortByName: returns animals in alphabetical order")
     void shouldSortByNameAlphabetically() {
-        // TODO: Call sorter.sortByName with [buddy, luna, max, bella]
-        // TODO: Verify order is Bella, Buddy, Luna, Max
+        List<Animal> sortedByName = sorter.sortByName(List.of(buddy, luna, max, bella));
+        assertThat(sortedByName).containsExactly(bella, buddy, luna, max);
     }
 
     @Test
     @DisplayName("sortByName: is case-insensitive")
     void shouldSortNamesCaseInsensitively() {
-        // TODO: Create animals with mixed case names (e.g., "zebra", "Alpha")
-        // TODO: Verify alphabetical order ignores case
+        Animal animalLowerCase = new Animal("Marsel", "Dog", 3, true, LocalDate.now());
+        Animal animalUpperCase = new Animal("afanasy", "dog", 3, true, LocalDate.now());
+        List<Animal> sorted = sorter.sortByName(List.of(animalLowerCase, animalUpperCase));
+        assertThat(sorted).containsExactly(animalUpperCase, animalLowerCase);
+    }
+
+    @Test
+    @DisplayName("sortByName: returns empty list for null animals")
+    void shouldReturnEmptyListForNullAnimals() {
+        List<Animal> result = sorter.sortByName(null);
+        assertThat(result).isEmpty();
     }
 
     // --- sortByIntakeDate ---
@@ -89,8 +106,8 @@ class AnimalSorterTest {
     @Test
     @DisplayName("sortByIntakeDate: returns animals from earliest to latest")
     void shouldSortByIntakeDateAscending() {
-        // TODO: Call sorter.sortByIntakeDate with [buddy, luna, max, bella]
-        // TODO: Verify order by date: bella (Jan 5), luna (Jan 10), buddy (Jan 15), max (Jan 20)
+        List<Animal> sortByDate = sorter.sortByIntakeDate(List.of(buddy, luna, max, bella));
+        assertThat(sortByDate).containsExactly(bella, luna, buddy, max);
     }
 
     // --- sortBySpeciesThenAgeDescending ---
@@ -98,8 +115,14 @@ class AnimalSorterTest {
     @Test
     @DisplayName("sortBySpeciesThenAgeDescending: groups by species then orders by age desc")
     void shouldSortBySpeciesThenAgeDesc() {
-        // TODO: Call sorter.sortBySpeciesThenAgeDescending with [buddy, luna, max, bella]
-        // TODO: Expected order: Cat group (Luna age 2, Bella age 1), Dog group (Max age 5, Buddy age 3)
-        // TODO: Verify with extracting(Animal::getName).containsExactly(...)
+        List<Animal> sorted = sorter.sortBySpeciesThenAgeDescending(List.of(buddy, luna, max, bella));
+        assertThat(sorted).extracting(Animal::getName).containsExactly("Luna", "Bella", "Max", "Buddy");
+    }
+
+    @Test
+    @DisplayName("sortBySpeciesThenAgeDescending: returns empty list  when animal is null")
+    void shouldReturnEmptyListWhenAnimalIsNull() {
+        List<Animal> result = sorter.sortBySpeciesThenAgeDescending(null);
+        assertThat(result).isEmpty();
     }
 }
