@@ -109,6 +109,12 @@ class AnimalSorterTest {
         List<Animal> sortByDate = sorter.sortByIntakeDate(List.of(buddy, luna, max, bella));
         assertThat(sortByDate).containsExactly(bella, luna, buddy, max);
     }
+    @Test
+    @DisplayName("sortByIntakeDate: returns empty list for null animals")
+    void shouldReturnEmptyList() {
+        List<Animal> sortByDate = sorter.sortByIntakeDate(null);
+        assertThat(sortByDate).isEmpty();
+    }
 
     // --- sortBySpeciesThenAgeDescending ---
 

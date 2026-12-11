@@ -5,14 +5,18 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.LocalDate;
 import java.util.Optional;
 
 /**
@@ -33,9 +37,16 @@ class AnimalCsvParserTest {
 
     private AnimalCsvParser parser;
 
+    @TempDir
+    private Path tempFolder;
+
+    private Path outputPath;
+
     @BeforeEach
-    void setUp() {
+    void setUp() throws IOException {
         parser = new AnimalCsvParser();
+        outputPath = tempFolder.resolve("output-txt");
+        Files.createFile(outputPath);
     }
 
     // ==================== parseRow tests ====================
@@ -49,9 +60,12 @@ class AnimalCsvParserTest {
         void shouldParseCompleteRow() {
             var parse = parser.parseRow("Buddy,Dog,3,true,2026-01-15");
             assertThat(parse).isPresent();
-            assertThat(parse.get())
-                    .extracting(Animal::getName, Animal::getSpecies, Animal::getAge)
-                    .contains("Buddy", "Dog", 3);
+            Animal parsedAnimal = parse.get();
+            assertEquals("Buddy", parsedAnimal.getName());
+            assertEquals("Dog", parsedAnimal.getSpecies());
+            assertEquals(3, parsedAnimal.getAge());
+            assertTrue(parsedAnimal.isVaccinated());
+            assertEquals(LocalDate.of(2026,1,15), parsedAnimal.getIntakeDate());
         }
 
         @Test
@@ -163,23 +177,21 @@ class AnimalCsvParserTest {
                     Buddy,Dog,3,true,2026-01-15
                     Luna,Cat,2,true,2026-01-16
                     Lupa,Cat,6,true,2026-01-16
-                    Max,Dog,badAge,false,2026-01-18""";
-            Path tempFile = Files.createTempFile("test-intake", ".csv");
-            Files.writeString(tempFile, content, StandardCharsets.UTF_8);
-            var parse = parser.parseFile(tempFile);
+                    Max,Dog,badAge,false,2026-01-18"""; // badAge
+
+            Files.writeString(outputPath, content, StandardCharsets.UTF_8);
+            var parse = parser.parseFile(outputPath);
             assertThat(parse.animals()).hasSize(3);
             assertThat(parse.skippedRows()).isEqualTo(1);
-            Files.deleteIfExists(tempFile);
         }
 
         @Test
         @DisplayName("returns empty result for file with only a header")
         void shouldReturnEmptyForHeaderOnly() throws IOException {
-            Path tempFile = Files.createTempFile("test-intake", ".csv");
-            Files.writeString(tempFile, "name,species,age,vaccinated,intakeDate");
-            var result = parser.parseFile(tempFile);
+            Files.writeString(outputPath, "name,species,age,vaccinated,intakeDate");
+            var result = parser.parseFile(outputPath);
             assertThat(result.animals()).isEmpty();
-            assertThat(result.skippedRows()).isEqualTo(0);
+            assertThat(result.skippedRows()).isZero();
         }
 
         @Test
@@ -187,5 +199,12 @@ class AnimalCsvParserTest {
         void shouldThrowForMissingFile() {
             assertThrows(IOException.class, () -> parser.parseFile(Path.of("does-not-exist.csv")));
         }
+    }
+    @Test
+    @DisplayName("returns empty parseResult when header is null")
+    void shouldReturnEmptyParseResult() throws IOException {
+       var result = parser.parseFile(outputPath);
+       assertThat(result.animals()).isEmpty();
+       assertThat(result.skippedRows()).isZero();
     }
 }
