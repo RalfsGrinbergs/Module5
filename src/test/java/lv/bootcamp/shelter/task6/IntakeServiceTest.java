@@ -9,7 +9,17 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThat;
+
 import java.time.LocalDate;
+import java.util.List;
+import java.util.Optional;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 /**
  * Task 7: Mocking a dependency
@@ -45,6 +55,10 @@ class IntakeServiceTest {
         @Test
         @DisplayName("saves valid animal and returns it")
         void shouldSaveValidAnimal() {
+            when(repository.save(buddy)).thenReturn(buddy);
+            Animal result = service.intake(buddy);
+            assertThat(result.getName()).isEqualTo("Buddy");
+            verify(repository, times(1)).save(buddy);
             // TODO: Stub repository.save(buddy) to return buddy
             //   Hint: when(repository.save(buddy)).thenReturn(buddy);
             // TODO: Call service.intake(buddy)
@@ -55,6 +69,9 @@ class IntakeServiceTest {
         @Test
         @DisplayName("throws for null animal without calling repository")
         void shouldThrowForNullAnimal() {
+            assertThrows(NullPointerException.class,
+                    () -> service.intake(null));
+            verify(repository, times(0)).save(any());
             // TODO: Call service.intake(null)
             // TODO: Assert it throws NullPointerException
             // TODO: Verify that repository.save(any()) was NEVER called
@@ -63,6 +80,10 @@ class IntakeServiceTest {
         @Test
         @DisplayName("throws for invalid animal without calling repository")
         void shouldThrowForInvalidAnimal() {
+            Animal invalidNameAnimal = new Animal("", "Dog", 3, true, LocalDate.now());
+            assertThrows(IllegalArgumentException.class,
+                    () -> service.intake(invalidNameAnimal));
+            verify(repository, times(0)).save(any());
             // TODO: Create an Animal with blank name
             //   Animal invalid = new Animal("", "Dog", 3, true, LocalDate.now());
             // TODO: Assert that service.intake(invalid) throws IllegalArgumentException
@@ -79,6 +100,9 @@ class IntakeServiceTest {
         @Test
         @DisplayName("returns animal when repository finds it")
         void shouldReturnAnimalWhenFound() {
+            when(repository.findByName("Buddy")).thenReturn(Optional.of(buddy));
+            Animal result = service.findByName("Buddy");
+            assertThat(result).extracting(Animal::getName).isEqualTo("Buddy");
             // TODO: Stub repository.findByName("Buddy") to return Optional.of(buddy)
             // TODO: Call service.findByName("Buddy")
             // TODO: Assert result is not null and name equals "Buddy"
@@ -87,6 +111,9 @@ class IntakeServiceTest {
         @Test
         @DisplayName("returns null when repository does not find it")
         void shouldReturnNullWhenNotFound() {
+            when(repository.findByName("Ghost")).thenReturn(Optional.empty());
+            Animal result = service.findByName("Ghost");
+            assertThat(result).isNull();
             // TODO: Stub repository.findByName("Ghost") to return Optional.empty()
             // TODO: Call service.findByName("Ghost")
             // TODO: Assert result is null
@@ -95,6 +122,9 @@ class IntakeServiceTest {
         @Test
         @DisplayName("throws for blank name without calling repository")
         void shouldThrowForBlankName() {
+            assertThrows(IllegalArgumentException.class,
+                    () -> service.findByName(""));
+            verify(repository, times(0)).findByName(any());
             // TODO: Call service.findByName("")
             // TODO: Assert it throws IllegalArgumentException
             // TODO: Verify repository.findByName(any()) was NEVER called
@@ -110,25 +140,26 @@ class IntakeServiceTest {
         @Test
         @DisplayName("returns list from repository for valid species")
         void shouldReturnAnimalsForValidSpecies() {
-            // TODO: Stub repository.findBySpecies("Dog") to return List.of(buddy)
-            // TODO: Call service.findBySpecies("Dog")
-            // TODO: Assert result has size 1 and contains buddy
+            when(repository.findBySpecies("Dog")).thenReturn(List.of(buddy));
+            List<Animal> result = service.findBySpecies("Dog");
+            assertThat(result).hasSize(1);
+            assertThat(result).contains(buddy);
         }
 
         @Test
         @DisplayName("returns empty list for blank species without calling repository")
         void shouldReturnEmptyForBlankSpecies() {
-            // TODO: Call service.findBySpecies("")
-            // TODO: Assert result is empty
-            // TODO: Verify repository.findBySpecies(any()) was NEVER called
+            List<Animal> result = service.findBySpecies("");
+            assertThat(result).isEmpty();
+            verify(repository, times(0)).findBySpecies(any());
         }
 
         @Test
         @DisplayName("returns empty list for null species without calling repository")
         void shouldReturnEmptyForNullSpecies() {
-            // TODO: Call service.findBySpecies(null)
-            // TODO: Assert result is empty
-            // TODO: Verify repository.findBySpecies(any()) was NEVER called
+            List<Animal> result = service.findBySpecies(null);
+            assertThat(result).isEmpty();
+            verify(repository, times(0)).findBySpecies(any());
         }
     }
 
@@ -141,17 +172,20 @@ class IntakeServiceTest {
         @Test
         @DisplayName("returns the size of all animals from repository")
         void shouldReturnCountFromRepository() {
-            // TODO: Stub repository.findAll() to return a list of 3 animals
-            // TODO: Call service.count()
-            // TODO: Assert result equals 3
+            Animal animal1 = new Animal("Marsel", "dog", 3, true, LocalDate.now());
+            Animal animal2 = new Animal("Afanasy", "dog", 7, true, LocalDate.now());
+            Animal animal3 = new Animal("Reda", "Cat", 9, true, LocalDate.now());
+            when(repository.findAll()).thenReturn(List.of(animal1, animal2, animal3));
+            int result = service.count();
+            assertThat(result).isEqualTo(3);
         }
 
         @Test
         @DisplayName("returns 0 when repository is empty")
         void shouldReturnZeroWhenEmpty() {
-            // TODO: Stub repository.findAll() to return List.of()
-            // TODO: Call service.count()
-            // TODO: Assert result equals 0
+            when(repository.findAll()).thenReturn(List.of());
+            int result = service.count();
+            assertThat(result).isEqualTo(0);
         }
     }
 }
