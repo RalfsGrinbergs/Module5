@@ -1,0 +1,13 @@
+Model(Animal, AnimalType) - 32%, there is no need to test anything because there are override methods such a hashcode, equals and etc
+
+task4(AnimalSorter) 95% - there is need to make 2 tests:
+1)for scenario in method sortByName when  animals is null to verify method
+return empty list - STATUS: DONE
+2) for scenario in method sortByIntake when animals is null to verify method return empty list - STATUS: DONE
+
+task5(AnimalCsvParser) 95% - there is need to make 2 tests:
+1) for scenario in method parseFile when header is null, to verify method return empty list - STATUS: DONE
+2) for scenario parseRow when species is null, to verify method return empty list -  STATUS: DONE
+
+
+Summary: most scenarios is about null handling
